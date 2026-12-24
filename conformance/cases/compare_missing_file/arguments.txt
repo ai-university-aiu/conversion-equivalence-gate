@@ -1,0 +1,9 @@
+compare
+--original
+conformance/inputs/absent.csv
+--converted
+conformance/inputs/region_converted.csv
+--budget
+conformance/inputs/overall_budget.json
+--format
+json

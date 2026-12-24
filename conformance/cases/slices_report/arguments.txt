@@ -1,0 +1,7 @@
+slices
+--original
+conformance/inputs/region_original.csv
+--converted
+conformance/inputs/region_converted.csv
+--slice_column
+region

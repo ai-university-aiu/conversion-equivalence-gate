@@ -1,0 +1,5 @@
+verdict: over_budget
+overall: count 3, flipped 1, flip_rate 0.3333333333333333, maximum_absolute_difference 0.009999999999999981, mean_absolute_difference 0.0012499999999999976
+finding: non_finite_output overall count 1 id=a
+warning: sample_not_sealed - the budget does not declare the test sample sealed
+warning: labels_missing - no labels file was given, so negative flips were not measured

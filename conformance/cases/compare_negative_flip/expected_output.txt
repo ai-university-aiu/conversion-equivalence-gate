@@ -1,0 +1,5 @@
+verdict: over_budget
+overall: count 100, flipped 1, flip_rate 0.01, negative_flip_rate 0.01
+finding: limit_exceeded overall negative_flip_rate 0.01 limit 0.005
+warning: sample_not_sealed - the budget does not declare the test sample sealed
+warning: no_numeric_outputs - the files hold labels only, so numeric differences were not measured

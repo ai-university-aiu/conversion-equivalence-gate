@@ -1,0 +1,1 @@
+{"maximum_flip_rate": 0.02, "maximum_slice_flip_rate": 0.02, "slice_columns": ["region"], "minimum_slice_count": 3, "confidence_level": 0.95, "sample_is_sealed": true}

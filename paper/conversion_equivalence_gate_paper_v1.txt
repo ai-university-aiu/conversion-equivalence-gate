@@ -1,0 +1,103 @@
+Conversion Equivalence Gate: Limiting Changed Answers Per Slice When A Model Is Converted, Version 0.1.0
+
+Author: D. R. Dison, Founder of AIU (Artificial Intelligence University). Creator and Owner of PrologAI and Mentova. Open Researcher and Contributor ID (ORCID): 0009-0001-9246-5758. (https://www.linkedin.com/in/d-r-dison)
+
+Founder: D. R. Dison (https://www.linkedin.com/in/d-r-dison)
+
+ABSTRACT
+
+A model converted to run on a phone or in a browser can agree with the original on almost every example and still change many answers inside one small subgroup.
+
+This paper announces conversion_equivalence_gate version 0.1.0, a small deterministic command-line program and library written in the Rust programming language.
+
+It reads the saved predictions of the original and the converted model, and fails when more answers changed, or the numeric outputs moved further, than a written budget allows, overall or in any declared slice.
+
+It never loads or runs a model.
+
+The evidence so far is a test suite and a made-up example; no real converted model has been measured.
+
+THE PROBLEM
+
+Quantization stores a model's numbers with fewer bits, pruning removes parts of a model, and conversion may change its file format.
+
+Each can change what the model answers.
+
+Teams often check one overall figure.
+
+A slice is a subgroup of examples, such as one region.
+
+If three examples out of one hundred come from one region and one of those three changes its answer, the overall flip rate (the share of changed answers) is one in a hundred, while the rate inside the region is one in three.
+
+PRIOR WORK
+
+A search on 2026-12-24 found tools that cover parts of the need.
+
+Prediction Diff, open source under the MIT licence, holds each declared group to a maximum accuracy drop and a minimum accuracy, with confidence intervals, and reports the negative flip rate (the share of answers that were right and became wrong) for the whole test set.
+
+On the pages read, it offered no limit on flip rate and read predicted labels only.
+
+TensorFlow Model Analysis supports per-slice change thresholds and two-way flip rates, as a Python library that depends on TensorFlow and Apache Beam.
+
+The search was limited, and a tool that does the same job may exist and not have been found.
+
+Because accuracy limits are already well served, this tool does not provide them.
+
+HOW THE TOOL WORKS
+
+Each prediction file is a table of comma-separated values with an identifier per example and either a predicted label, one score, or one score per class.
+
+The two files must hold the same identifiers, or the run is refused.
+
+For scores, a declared threshold or the largest class score gives the answer, and a declared rule settles ties.
+
+The budget, written in JavaScript Object Notation, may limit the flip rate and the negative flip rate, overall and for every slice, and the largest absolute difference between scores.
+
+A group under a rate limit with fewer examples than a declared minimum, 30 unless changed, fails the gate or raises a warning, and never passes silently.
+
+A score that is not a finite number is always a finding.
+
+When asked, the tool reports a one-sided Clopper-Pearson upper bound, the largest true flip rate still consistent with the sample at a chosen confidence, treating examples as independent draws.
+
+The exit code is 0 within budget, 1 for a finding, 2 for a configuration or schema error, 3 for unreadable input or unwritable output, and 4 for an internal error.
+
+WHAT WAS BUILT AND MEASURED
+
+The program compares two files in one pass over the identifiers in sorted order, so the same files give the same output bytes.
+
+In the made-up example of one hundred examples with one changed answer in a region of three, an overall flip limit of 0.02 passed, and a slice flip limit of 0.02 failed and named the region, whose 95 percent upper bound was about 0.86.
+
+That bound shows how little three examples can tell.
+
+The test suite holds 27 tests in the default build and 32 with the cloud storage feature, all of which passed, including a replay of 13 recorded cases.
+
+Optional adapters for Google Cloud Storage, Amazon Simple Storage Service and Azure Blob Storage were tested only against free storage look-alikes on one computer; Google writes were not tested at all.
+
+WHAT THE TOOL DOES NOT DO
+
+It does not convert, quantize or run models.
+
+It does not limit accuracy loss, find subgroups nobody named, or measure drift, calibration or fairness.
+
+It judges the observed rate, not the upper bound, so a slice that passes may still hide a higher true rate.
+
+With many slices, some may exceed a tight limit by chance, and no correction for this is made.
+
+It trusts that the two files were produced from the same inputs.
+
+No speed, memory or real-model measurement has been made.
+
+AVAILABILITY
+
+The source code is at github.com/ai-university-aiu/conversion-equivalence-gate under the Apache License, Version 2.0.
+
+REFERENCES
+
+• C. J. Clopper and E. S. Pearson. The use of confidence or fiducial limits illustrated in the case of the binomial. Biometrika, 1934.
+
+• S. Yan and coauthors. Positive-Congruent Training: Towards Regression-Free Model Updates. Conference on Computer Vision and Pattern Recognition, 2021. The source of the negative flip rate.
+
+• Prediction Diff. github.com/Kushrishi/prediction-diff.
+
+• TensorFlow Model Analysis. github.com/tensorflow/model-analysis.
+
+Copyright (C) 2026 by D. R. Dison (LinkedIn) All rights reserved. No part of this work may be reproduced, stored in a retrieval system, or transmitted in any form or by any means, electronic, mechanical, photocopying, recording, or otherwise, without the prior written permission of the publisher, D. R. Dison, except as provided by U.S. Copyright Law or for the use of brief quotations in a review. Acknowledgment: This work was produced with the aid of various technological tools, including Work Processing Tools (WPT), Desktop Publishing Tools (DPT), Image Processing Tools (IPT), and Artificial Intelligence Tools (AIT).

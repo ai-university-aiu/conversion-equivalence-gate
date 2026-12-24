@@ -1,0 +1,7 @@
+verdict: over_budget
+overall: count 100, flipped 1, flip_rate 0.01, flip_rate_upper_bound 0.046559811453538755
+region=north: count 97, flipped 0, flip_rate 0, flip_rate_upper_bound 0.030411804036931098
+region=south: count 3, flipped 1, flip_rate 0.3333333333333333, flip_rate_upper_bound 0.8646496378284161
+finding: limit_exceeded region=south flip_rate 0.3333333333333333 limit 0.02
+warning: labels_missing - no labels file was given, so negative flips were not measured
+warning: no_numeric_outputs - the files hold labels only, so numeric differences were not measured

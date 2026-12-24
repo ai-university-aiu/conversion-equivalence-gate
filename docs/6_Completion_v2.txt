@@ -1,0 +1,53 @@
+Repository: conversion-equivalence-gate - Version 2 - 2026-12-24
+
+COMPLETION
+
+Version 0.1.0 is built.
+
+MEASURED RESULTS
+
+• cargo test, default build: 27 tests passed.
+
+• cargo test with all features and EMULATOR_TESTS=1: 32 tests passed.
+
+• Without that switch the three emulator tests skip themselves and still count as passed.
+
+• cargo clippy with all targets, with and without all features: no warnings.
+
+• Comment coverage: a script found no code line in src or tests without a comment above it, and no comment without exactly one Purpose clause. It checks presence, not the quality of the wording.
+
+• Conformance: 13 recorded cases replay byte for byte.
+
+PLATFORMS
+
+• Local files on one Linux computer: tested.
+
+• Amazon path: read and write tested against the moto look-alike only.
+
+• Azure path: read and write tested against the Azurite look-alike only.
+
+• Google path: read tested against fake-gcs-server only. Writes are not tested against any Google look-alike. Real Google writes are untested.
+
+• The Google storage testbench was not used, because its download answer lacks a header the storage library requires.
+
+• No real cloud was contacted, so none is claimed as supported.
+
+• macOS and Windows: not tested.
+
+NOT DONE
+
+• Accuracy loss limits (left to prediction-diff, awaiting the Owner's confirmation).
+
+• Web service and client libraries in other languages.
+
+• No test on predictions from a real converted model; every example is made up.
+
+• No speed or memory measurement, including near the size limits.
+
+• The size limits on rows, columns, cells and slice values have no tests of their own.
+
+• The paper is not submitted anywhere.
+
+OPEN QUESTIONS FOR THE OWNER
+
+The three in the Specification, with their defaults taken, and whether to confirm the narrowing.

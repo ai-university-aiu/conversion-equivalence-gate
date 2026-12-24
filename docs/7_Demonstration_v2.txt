@@ -1,0 +1,23 @@
+Repository: conversion-equivalence-gate - Version 2 - 2026-12-24
+
+DEMONSTRATION
+
+WHAT WAS RUN
+
+Two made-up prediction files of one hundred examples, in the folder conformance/inputs, where one of three southern examples changed its answer.
+
+WHAT HAPPENED
+
+• With an overall flip limit of 0.02 the gate passed with exit code 0.
+
+• With a slice flip limit of 0.02 added, it failed with exit code 1 and named region=south, flip rate one third, with a 95 percent upper bound of about 0.86.
+
+HOW TO REPEAT IT
+
+cargo run -q -- compare --original conformance/inputs/region_original.csv --converted conformance/inputs/region_converted.csv --budget conformance/inputs/slice_budget.json
+
+WHAT IT PROVES AND DOES NOT
+
+It shows the mechanism and meets the first success measure of the Definition.
+
+It says nothing about how often real conversions harm a slice.

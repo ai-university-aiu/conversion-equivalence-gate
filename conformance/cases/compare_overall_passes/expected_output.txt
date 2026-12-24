@@ -1,0 +1,4 @@
+verdict: within_budget
+overall: count 100, flipped 1, flip_rate 0.01
+warning: labels_missing - no labels file was given, so negative flips were not measured
+warning: no_numeric_outputs - the files hold labels only, so numeric differences were not measured
