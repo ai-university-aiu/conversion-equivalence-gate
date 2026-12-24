@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "conversion_equivalence_gate comparison report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool",
+    "version",
+    "verdict",
+    "overall",
+    "slices",
+    "findings",
+    "warnings"
+  ],
+  "properties": {
+    "tool": {
+      "const": "conversion_equivalence_gate"
+    },
+    "version": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "within_budget",
+        "over_budget",
+        "report_only"
+      ]
+    },
+    "overall": {
+      "$ref": "#/$defs/group"
+    },
+    "slices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/group"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "limit_exceeded",
+              "slice_too_small",
+              "non_finite_output"
+            ]
+          },
+          "slice_column": {
+            "type": "string"
+          },
+          "slice_value": {
+            "type": "string"
+          },
+          "measure": {
+            "enum": [
+              "flip_rate",
+              "negative_flip_rate",
+              "maximum_absolute_difference",
+              "count"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "message"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "slice_too_small",
+              "sample_not_sealed",
+              "labels_missing",
+              "no_numeric_outputs"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "flipped",
+        "flip_rate",
+        "too_small"
+      ],
+      "properties": {
+        "slice_column": {
+          "type": "string"
+        },
+        "slice_value": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "flip_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "flip_rate_upper_bound": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "negative_flips": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "negative_flip_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "positive_flips": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maximum_absolute_difference": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mean_absolute_difference": {
+          "type": "number",
+          "minimum": 0
+        },
+        "too_small": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

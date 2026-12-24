@@ -1,0 +1,27 @@
+Repository: conversion-equivalence-gate - Version 2 - 2026-12-24
+
+REFINEMENT
+
+ORDER OF WORK
+
+Signatures with unimplemented bodies were written first, then tests, then the code.
+
+These tests were run and seen to fail before their code existed: the core tests, the command line and storage boundary tests, the conformance replay, and the cloud adapter tests.
+
+These were not seen to fail first: the three property tests, the schema agreement tests (written before the schemas, but not run until the schemas existed), and the emulator tests (written after the cloud adapter).
+
+The conformance expected outputs were recorded from the program and then read over; they were not derived by hand beforehand.
+
+DEFECTS FOUND AND FIXED
+
+• A difference equal to its limit could fail because of binary rounding. A failing test was written, then the allowance added.
+
+• A very large score difference overflowed and was silently dropped from the maximum. A failing test was written, then the cap added.
+
+• A slice column named twice on the slices command counted every example twice. The guard was added together with its test; the test was then confirmed to fail with the guard removed.
+
+• Command line flags had no help text. Fixed.
+
+DESIGN CHANGE FROM THE PROPOSAL
+
+Accuracy loss limits were removed before building, as the Definition records.

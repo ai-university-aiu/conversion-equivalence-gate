@@ -1,0 +1,53 @@
+{
+  "tool": "conversion_equivalence_gate",
+  "version": "0.1.0",
+  "verdict": "over_budget",
+  "overall": {
+    "count": 100,
+    "flipped": 1,
+    "flip_rate": 0.01,
+    "too_small": false
+  },
+  "slices": [
+    {
+      "slice_column": "region",
+      "slice_value": "north",
+      "count": 97,
+      "flipped": 0,
+      "flip_rate": 0.0,
+      "too_small": false
+    },
+    {
+      "slice_column": "region",
+      "slice_value": "south",
+      "count": 3,
+      "flipped": 1,
+      "flip_rate": 0.3333333333333333,
+      "too_small": true
+    }
+  ],
+  "findings": [
+    {
+      "kind": "slice_too_small",
+      "slice_column": "region",
+      "slice_value": "south",
+      "measure": "count",
+      "value": 3.0,
+      "limit": 30.0
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "sample_not_sealed",
+      "message": "the budget does not declare the test sample sealed"
+    },
+    {
+      "kind": "labels_missing",
+      "message": "no labels file was given, so negative flips were not measured"
+    },
+    {
+      "kind": "no_numeric_outputs",
+      "message": "the files hold labels only, so numeric differences were not measured"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "conversion_equivalence_gate budget",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "maximum_flip_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maximum_slice_flip_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maximum_negative_flip_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maximum_slice_negative_flip_rate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maximum_absolute_difference": {
+      "type": "number",
+      "minimum": 0
+    },
+    "slice_columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "minimum_slice_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "small_slice_action": {
+      "enum": [
+        "fail",
+        "warn"
+      ]
+    },
+    "confidence_level": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "tie_rule": {
+      "enum": [
+        "first_column",
+        "last_column",
+        "tie_is_flip"
+      ]
+    },
+    "decision_threshold": {
+      "type": "number"
+    },
+    "positive_label": {
+      "type": "string"
+    },
+    "negative_label": {
+      "type": "string"
+    },
+    "sample_is_sealed": {
+      "type": "boolean"
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "maximum_flip_rate"
+      ]
+    },
+    {
+      "required": [
+        "maximum_slice_flip_rate"
+      ]
+    },
+    {
+      "required": [
+        "maximum_negative_flip_rate"
+      ]
+    },
+    {
+      "required": [
+        "maximum_slice_negative_flip_rate"
+      ]
+    },
+    {
+      "required": [
+        "maximum_absolute_difference"
+      ]
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "maximum_slice_flip_rate"
+        ]
+      },
+      "then": {
+        "required": [
+          "slice_columns"
+        ],
+        "properties": {
+          "slice_columns": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "maximum_slice_negative_flip_rate"
+        ]
+      },
+      "then": {
+        "required": [
+          "slice_columns"
+        ],
+        "properties": {
+          "slice_columns": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "$comment": "JSON has no null values here in practice; positive_label and negative_label must also differ, which this schema cannot express."
+}

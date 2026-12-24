@@ -1,0 +1,7 @@
+compare
+--original
+conformance/inputs/score_original.csv
+--converted
+conformance/inputs/broken_converted.csv
+--budget
+conformance/inputs/difference_budget.json

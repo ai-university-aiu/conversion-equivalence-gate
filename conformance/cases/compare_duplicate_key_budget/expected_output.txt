@@ -1,0 +1,1 @@
+{"error":{"kind":"configuration","message":"the budget is not usable JSON: the key \"maximum_flip_rate\" is repeated at line 1 column 47"}}

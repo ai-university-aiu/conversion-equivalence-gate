@@ -1,0 +1,32 @@
+{
+  "tool": "conversion_equivalence_gate",
+  "version": "0.1.0",
+  "verdict": "over_budget",
+  "overall": {
+    "count": 3,
+    "flipped": 1,
+    "flip_rate": 0.3333333333333333,
+    "maximum_absolute_difference": 0.20000000000000007,
+    "mean_absolute_difference": 0.04888888888888889,
+    "too_small": false
+  },
+  "slices": [],
+  "findings": [
+    {
+      "kind": "limit_exceeded",
+      "measure": "maximum_absolute_difference",
+      "value": 0.20000000000000007,
+      "limit": 0.05
+    }
+  ],
+  "warnings": [
+    {
+      "kind": "sample_not_sealed",
+      "message": "the budget does not declare the test sample sealed"
+    },
+    {
+      "kind": "labels_missing",
+      "message": "no labels file was given, so negative flips were not measured"
+    }
+  ]
+}
