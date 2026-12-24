@@ -1,0 +1,97 @@
+Repository: conversion-equivalence-gate - Version 1 - 2026-12-24
+
+PSEUDOCODE
+
+The logic is written in English Readable Code (ERC). Each statement carries its purpose.
+
+READING A BUDGET
+
+Define a function called budget_read with parameter bytes - Purpose: Turn a budget file into checked limits.
+
+Conditional block: If the bytes repeat a key or exceed one mebibyte, then raise a configuration error - Purpose: Never guess which value was meant.
+
+Set budget to the decoded object, refusing unknown keys - Purpose: A misspelled limit must not vanish.
+
+Loop block: For each rate limit, check it lies from zero to one - Purpose: Refuse impossible limits.
+
+Conditional block: If no limit is present, then raise a configuration error - Purpose: An empty budget would pass everything.
+
+Conditional block: If a slice limit is present and slice_columns is empty, then raise a configuration error - Purpose: The limit would never be applied.
+
+Return budget - Purpose: Hand checked limits to the comparison.
+
+READING A TABLE
+
+Define a function called prediction_table_read with parameter bytes - Purpose: Turn one predictions file into rows by identifier.
+
+Set header to the first row - Purpose: Columns decide the output form.
+
+Conditional block: If a column name repeats or id is absent, then raise a configuration error - Purpose: Rows must be identifiable.
+
+Set form to label, single score or class scores from the column names - Purpose: Choose the decision rule.
+
+Loop block: For each row, store it under its identifier and refuse a repeat - Purpose: One example, one row.
+
+Return the table - Purpose: Hand it to the comparison.
+
+DECIDING AN ANSWER
+
+Define a function called comparison_decide with parameters outputs and budget - Purpose: Name the answer a model gave.
+
+Conditional block: If the form is label, then return the label - Purpose: The model already decided.
+
+Conditional block: If any score is not finite, then return no answer - Purpose: A broken number is not an answer.
+
+Conditional block: If the form is single score, then return the positive label when the score is at least the threshold, otherwise the negative label - Purpose: Apply the declared cut.
+
+Set winners to the classes holding the largest score - Purpose: Find ties.
+
+Conditional block: If there is one winner, then return it - Purpose: The common case.
+
+Conditional block: If the tie rule is tie_is_flip, then return no answer - Purpose: Refuse to break the tie.
+
+Return the first or last winner as the tie rule says - Purpose: Apply the declared rule.
+
+COMPARING
+
+Define a function called comparison_run with parameters original, converted, labels and budget - Purpose: Produce every figure and finding.
+
+Conditional block: If the identifier sets differ, then raise a configuration error naming some of them - Purpose: Never compare different examples.
+
+Loop block: For each identifier in sorted order, decide both answers - Purpose: A fixed order gives fixed output.
+
+• Set flipped to true when either answer is missing or the answers differ - Purpose: Count changed answers.
+
+• Set negative flip to true when the original answer equals the label and the converted answer does not - Purpose: Count new errors.
+
+• Add the absolute score differences to the running maximum and sum - Purpose: Measure numeric movement.
+
+• Add this example to the overall group and to its group in every slice column - Purpose: One pass serves all groups.
+
+Loop block: For each group, compute rates and compare them with limits - Purpose: Find what exceeds the budget.
+
+Conditional block: If a group under a rate limit is smaller than minimum_slice_count, then record a finding or a warning - Purpose: Never pass a thin slice silently.
+
+Conditional block: If confidence_level is set, then add the exact upper bound of the flip rate - Purpose: Show how much the sample can hide.
+
+Return the report - Purpose: The gate passes only when it holds no finding.
+
+THE EXACT UPPER BOUND
+
+Define a function called statistics_upper_bound with parameters events, count and confidence - Purpose: Give the Clopper-Pearson one-sided upper bound, the largest true rate still consistent with what was seen.
+
+Conditional block: If events equals count, then return one - Purpose: Nothing larger exists.
+
+Loop block: Repeat one hundred halvings of the interval from zero to one, keeping the rate at which seeing at most events has probability one minus confidence - Purpose: Solve without a model.
+
+Return the midpoint - Purpose: The bound.
+
+TESTS PLANNED
+
+• Chicago School: budgets, tables and comparisons with real parts, checked by their results.
+
+• London School: the command line against a fake storage and fake cloud factory, checked by the calls made.
+
+• Property tests: identical files never flip, row order never matters, and the bound is never below the observed rate.
+
+• Conformance cases: recorded command lines, outputs and exit codes.

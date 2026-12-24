@@ -1,0 +1,17 @@
+Repository: conversion-equivalence-gate - Version 1 - 2026-12-24
+
+REFINEMENT
+
+Nothing is built yet, so no refinement has happened.
+
+PLAN
+
+• Write each test first and watch it fail.
+
+• London School tests at the storage and cloud boundary.
+
+• Chicago School tests for the core.
+
+• Property tests and conformance cases.
+
+• Check that every code line carries its comment.

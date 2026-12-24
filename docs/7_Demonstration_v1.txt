@@ -1,0 +1,17 @@
+Repository: conversion-equivalence-gate - Version 1 - 2026-12-24
+
+DEMONSTRATION
+
+Nothing has been demonstrated yet.
+
+PLAN
+
+• Make two small prediction files for one hundred examples in which one region of three examples has one changed answer.
+
+• Run compare with an overall flip limit of 0.02 and show that it passes.
+
+• Add a slice flip limit of 0.02 and show that it fails and names the region.
+
+WHAT IT WILL NOT PROVE
+
+A made-up example shows the mechanism and says nothing about how often real conversions harm a slice.

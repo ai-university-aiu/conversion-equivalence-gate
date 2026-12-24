@@ -1,0 +1,143 @@
+Repository: conversion-equivalence-gate - Version 1 - 2026-12-24
+
+SPECIFICATION
+
+This is the Product Requirements Document of conversion_equivalence_gate.
+
+Priorities use Must, Should, Could and Won't (the MoSCoW scale).
+
+COMMANDS
+
+• Must: conversion_equivalence_gate compare --original FILE --converted FILE --budget FILE, with optional --labels FILE, --format text or json, and --output FILE.
+
+• Must: conversion_equivalence_gate slices --original FILE --converted FILE --slice_column NAME (may repeat), with optional --labels, --format and --output; it reports and gates nothing.
+
+• Must: conversion_equivalence_gate check_schema --budget FILE, with optional --format.
+
+INPUT FILES
+
+Predictions are comma-separated values (CSV) files with a header row.
+
+• Must: a column named id identifies each example.
+
+• Must: outputs take exactly one of three forms - a column predicted_label; or one column score; or two or more columns score_NAME, one per class.
+
+• Must: both files use the same form and the same class names; the order of the original file is the class order.
+
+• Must: every other column is an attribute, and slice columns are read from the original file.
+
+• Must: a slice column that also appears in the converted file must agree, or the run is refused.
+
+• Must: the labels file has columns id and label.
+
+• Must: the sets of identifiers in all files are equal, or the run is refused and up to ten differing identifiers are named.
+
+• Must: repeated identifiers, repeated column names and rows of the wrong width are refused.
+
+BUDGET FILE
+
+The budget is a JavaScript Object Notation (JSON) object. Unknown keys and repeated keys are refused.
+
+• maximum_flip_rate: overall limit, from 0 to 1.
+
+• maximum_slice_flip_rate: limit for every slice.
+
+• maximum_negative_flip_rate and maximum_slice_negative_flip_rate: the same for answers that were right and became wrong; they need labels.
+
+• maximum_absolute_difference: limit on the largest difference between any pair of scores; it needs score columns.
+
+• slice_columns: names of the columns that define slices; needed by any slice limit.
+
+• minimum_slice_count: default 30.
+
+• small_slice_action: fail (default) or warn.
+
+• confidence_level: optional, above 0 and below 1; adds an exact one-sided upper bound to every flip rate.
+
+• tie_rule: first_column (default), last_column, or tie_is_flip.
+
+• decision_threshold: for the single score form, default 0.5; a score at or above it is positive.
+
+• positive_label and negative_label: the decision names for the single score form, defaults 1 and 0.
+
+• sample_is_sealed: true or false; when not true, a warning says the test sample was not declared sealed (kept away from training and tuning).
+
+At least one limit must be present.
+
+DECISION RULES
+
+• Must: a figure exceeds its limit only when it is strictly greater.
+
+• Must: with labels, a negative flip is original right and converted wrong.
+
+• Must: with tie_is_flip, a tie for the top score in either model counts as a flip, and a tied answer counts as wrong.
+
+• Must: a score that is not a finite number (not a number, or infinity) is a finding, the example counts as flipped, and its converted answer counts as wrong.
+
+• Must: a label that is not a class name is refused for the score forms.
+
+• Must: a slice, or the whole set, smaller than minimum_slice_count under a rate limit is a finding (or a warning when small_slice_action is warn).
+
+• Should: report the mean absolute difference.
+
+EXIT CODES
+
+• 0: within budget.
+
+• 1: at least one finding.
+
+• 2: configuration or schema error.
+
+• 3: unreadable input or unwritable output.
+
+• 4: internal error.
+
+OUTPUT
+
+• Must: text by default, JSON on request, both deterministic, with slices sorted by column then value.
+
+• Must: errors go to standard error and name no file content beyond column names and identifiers.
+
+LIMITS ON INPUT SIZE
+
+A prediction or labels file may hold at most 256 mebibytes, 2,000,000 rows, 1,024 columns and 4,096 bytes per cell.
+
+A budget may hold at most 1 mebibyte.
+
+A slice column may hold at most 10,000 distinct values.
+
+PLATFORMS
+
+• Must: local files in the default build.
+
+• Should: gs://, s3:// and abfss:// locations through the optional build feature cloud_storage.
+
+WON'T
+
+• Limits on accuracy loss.
+
+• Running or converting models.
+
+• A web service and client libraries in this version.
+
+SUCCESS METRICS
+
+• The one-bad-region example exits 1 with a slice budget and 0 with an overall budget of the same size.
+
+• Two runs give identical bytes.
+
+FIRST RELEASE
+
+Version 0.1.0 holds every Must and Should above.
+
+ASSUMPTIONS
+
+The user exports predictions from both models for the same examples.
+
+OPEN QUESTIONS
+
+• Should accuracy limits return? Owner: D. R. Dison. Default now: no. Answer wanted before version 1.0.0.
+
+• Should the gate judge by the upper bound instead of the observed rate? Owner: D. R. Dison. Default now: observed rate. Answer wanted before version 1.0.0.
+
+• Is 30 the right default minimum slice count? Owner: D. R. Dison. Default now: 30. Answer wanted before version 1.0.0.

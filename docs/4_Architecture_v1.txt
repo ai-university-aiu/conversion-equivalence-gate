@@ -1,0 +1,61 @@
+Repository: conversion-equivalence-gate - Version 1 - 2026-12-24
+
+ARCHITECTURE
+
+PARTS
+
+A module is one source file that hides one decision.
+
+• error_model - the three kinds of failure and their exit codes.
+
+• strict_json_checking - refusal of repeated keys.
+
+• budget - the limits file.
+
+• prediction_table - CSV reading and size limits.
+
+• comparison - the core: decisions, groups, findings.
+
+• statistics - the exact upper bound.
+
+• report_writer - text and JSON output.
+
+• location - the four address forms.
+
+• storage_adapter - the one door to stored files, with a local version and an in-memory fake.
+
+• cloud_storage and the three platform modules - built only with the cloud_storage feature.
+
+• command_line - arguments to work to exit code.
+
+HOW THEY CONNECT
+
+command_line reads bytes through storage_adapter, hands them to budget and prediction_table, hands those to comparison, and hands the report to report_writer.
+
+The core never names a vendor.
+
+TECHNOLOGY
+
+• Rust, licence Apache-2.0.
+
+• Libraries: clap (arguments), serde and serde_json (JSON), csv (CSV), libm (mathematics that gives the same result on every machine), and, only for cloud builds, object_store, tokio and futures.
+
+DATA FORMATS
+
+The schemas folder publishes the budget, comparison report and error response shapes.
+
+PLATFORM COMPATIBILITY
+
+• Local files: every feature.
+
+• Google Cloud Storage, Amazon Simple Storage Service, Azure Blob Storage: reading inputs and writing reports with the cloud feature; tested only against local look-alikes, so none is claimed as supported.
+
+SECURITY
+
+The program runs no input, follows no network address in its default build, and never prints a credential.
+
+REFLECTION
+
+One pass over sorted identifiers keeps the output fixed and the code small.
+
+Whole files are held in memory, which the size limits bound.

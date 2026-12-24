@@ -1,0 +1,153 @@
+Repository: conversion-equivalence-gate - Version 1 - 2026-12-24
+
+DEFINITION
+
+This document is the Vision Document of conversion-equivalence-gate, written in the Definition phase of the Definition, Specification, Pseudocode, Architecture, Refinement, Completion, and Demonstration (DSPARCD) method.
+
+THE ESSENCE IN ONE SENTENCE
+
+conversion_equivalence_gate reads the saved predictions of a model before and after it was converted, and fails a build when more answers changed, or the numbers moved further, than a written budget allows, overall or in any declared slice.
+
+Converting a model means changing its format or shrinking it, for example by quantization (storing its numbers with fewer bits) or pruning (removing parts).
+
+A slice is a subgroup of the test examples, such as all examples from one region.
+
+A decision flip is an example whose answer differs between the two models.
+
+A budget is a small file of limits written down before the comparison is run.
+
+WHAT IT IS
+
+• A small deterministic command-line program and library in the Rust programming language.
+
+• A gate on decision flip rate, overall and for every slice, with or without labels (the known right answers).
+
+• A gate on negative flip rate (answers that were right before and are wrong after), overall and for every slice, when labels exist.
+
+• A gate on the largest absolute difference between the numeric outputs of the two models.
+
+• A tool that never passes a slice silently when the slice is too small to judge.
+
+WHAT IT IS NOT
+
+• It does not convert, quantize, prune or run any model.
+
+• It does not gate accuracy loss, because a good free tool already does that, as the prior-art record shows.
+
+• It does not search for unnamed subgroups.
+
+• It does not measure drift, calibration or fairness.
+
+• It needs no cloud account and no network in its default build.
+
+GUIDING PRINCIPLES
+
+• principle_same_input_same_answer - the same files give the same bytes of output.
+
+• principle_budget_before_result - limits are declared in a file, not chosen after looking.
+
+• principle_small_is_not_safe - a slice too small to judge is reported and, by default, fails the gate.
+
+• principle_refuse_rather_than_guess - mismatched or malformed inputs stop the run.
+
+• principle_stand_alone - no code is shared with any other tool.
+
+WHO IT IS FOR AND THE PROBLEM IT SOLVES
+
+Machine learning engineers who ship converted models to phones, browsers and edge devices need to know that the small loss they were promised did not land on one rare class or one region.
+
+A converted model can agree with the original on 99 percent of examples overall and still change the answer for a third of one small region.
+
+SUCCESS MEASURES
+
+• A pair of files with that pattern exits with code 1 and names the region, while the same files pass an overall-only budget.
+
+• Two runs on the same files give identical output bytes.
+
+• The tool runs offline on a laptop with no model runtime installed.
+
+PRIOR-ART RECORD
+
+The record was rechecked on 2026-12-24, after the proposal record (five searches, three pages).
+
+Searches run in this recheck:
+
+• command line tool compare predictions original vs quantized model flip rate per slice pass fail tolerance
+
+• Deepchecks OR Evidently compare two models prediction disagreement rate per segment after conversion
+
+• "negative flips" regression testing model update CI gate open source tool quantization subgroup accuracy drop
+
+• ONNX export equivalence check CLI predictions CSV labels accuracy budget exit code edge deployment validation github
+
+• TensorFlow Model Analysis flip_rate metric change_threshold per slice baseline candidate model validation from predictions
+
+• open source CLI "disagreement rate" two prediction CSV files slices minimum sample size exit code model compression gate
+
+• TensorFlow Model Analysis model agnostic evaluation precomputed predictions two models prediction_key baseline without saved model
+
+Pages and files opened and read:
+
+• github.com/Kushrishi/prediction-diff, its README, metrics document, command-line document, example policy and example predictions. Licence MIT. Last push 2026-12-24.
+
+• tensorflow.org, TensorFlow Model Analysis (TFMA) model validations page.
+
+• github.com/tensorflow/model-analysis, repository page and the file flip_metrics.py. Licence Apache-2.0. Version 0.53.0; release date not shown.
+
+• pypi.org record for modeldiff-ml (read through its JSON interface; the web page failed to load). Licence MIT. Version 0.5.1 of 2026-12-08.
+
+• github.com/karan02123/quantcheck. Licence MIT. Date of last commit not shown.
+
+• github.com/kinzamalik18/flipcheck. Licence MIT. Date of last commit not shown.
+
+• github.com/thelkotolsantosh/paired-classifier-disagreements. Licence MIT. Two commits.
+
+What was found:
+
+• prediction-diff is the closest. It reads saved predicted labels for two versions, holds each declared group to a maximum accuracy drop and a minimum accuracy with confidence intervals, lists every changed answer, reports the negative flip rate for the whole set, and exits 1 on failure. It offers no limit on flip rate, per group or overall, and it reads labels only, so it cannot measure how far numeric outputs moved. It is a young project with one maintainer.
+
+• TensorFlow Model Analysis has change thresholds per slice and flip rate metrics. It is a Python library that needs TensorFlow and Apache Beam, its flip metrics are for two-way (binary) decisions only, and no command line was documented on the repository page.
+
+• modeldiff-ml finds regions where loss got worse; its gate is on loss and sample count.
+
+• quantcheck runs GGUF language models itself; flipcheck tests language model applications.
+
+• paired-classifier-disagreements counts changes per slice and has no gate.
+
+Not opened, so UNVERIFIED: whether Deepchecks or Evidently report flip rate per slice. Their search summaries showed none.
+
+VERDICT: PARTIAL.
+
+THE GAP IN ONE SENTENCE
+
+No free command line found holds a converted model to declared limits on how many answers change, overall and in every slice, and on how far its numeric outputs moved.
+
+THE NARROWING
+
+The proposal listed limits on accuracy loss overall and per slice.
+
+prediction-diff already does that well, so those limits are not built.
+
+People who need them should use prediction-diff beside this tool.
+
+This narrowing awaits the Owner's confirmation.
+
+The alternative, offering flip limits to prediction-diff instead of building, is also left to the Owner; the Owner approved building.
+
+BOLD DECISIONS AND THE ALTERNATIVES REJECTED
+
+• Read saved prediction files, not models. Loading models was rejected because it would tie the tool to runtimes.
+
+• Fail on too-small slices by default. Passing them with a note was rejected.
+
+• Judge the observed rate against the limit, and report an exact upper bound beside it. Judging by the bound alone was rejected for version 0.1.0 because it fails almost every small sample.
+
+CONCEPTUAL OWNER
+
+D. R. Dison, Founder of AIU (Artificial Intelligence University).
+
+REFLECTION
+
+The bet is that counting changed answers catches harm that accuracy hides, because a fixed error can cancel a new one.
+
+The concept would be proved wrong if teams found flip limits too strict to use.
